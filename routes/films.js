@@ -5,6 +5,17 @@ const { validateFilm, validateRating } = require('../validation');
 
 const router = express.Router();
 
+// Allowlists for query filtering and sorting on GET /api/films.
+const ALLOWED_WATCHED = new Set(['0', '1']);
+const SORT_COLUMNS = {
+  rating: 'rating',
+  year: 'release_year',
+};
+const SORT_ORDERS = {
+  asc: 'ASC',
+  desc: 'DESC',
+};
+
 // Check if another film already has the same title (case-insensitive) and year.
 function findDuplicate(title, releaseYear, excludeId = null) {
   if (excludeId !== null) {
@@ -22,9 +33,51 @@ function findDuplicate(title, releaseYear, excludeId = null) {
     .get(title, releaseYear);
 }
 
-// GET /api/films - return all films, newest first.
+// GET /api/films - return films with optional ?watched=0|1 and ?sort=rating|year&order=asc|desc.
 router.get('/', (req, res) => {
-  const films = db.prepare('SELECT * FROM films ORDER BY id DESC').all();
+  const { watched, sort, order } = req.query;
+
+  if (watched !== undefined && !ALLOWED_WATCHED.has(watched)) {
+    return res
+      .status(400)
+      .json({ error: 'Invalid watched filter. Allowed values: 0, 1.' });
+  }
+
+  if (sort !== undefined && !Object.hasOwn(SORT_COLUMNS, sort)) {
+    return res
+      .status(400)
+      .json({ error: 'Invalid sort field. Allowed values: rating, year.' });
+  }
+
+  if (order !== undefined && !Object.hasOwn(SORT_ORDERS, order)) {
+    return res
+      .status(400)
+      .json({ error: 'Invalid sort order. Allowed values: asc, desc.' });
+  }
+
+  const conditions = [];
+  const params = [];
+
+  if (watched !== undefined) {
+    conditions.push('watched = ?');
+    params.push(Number(watched));
+  }
+
+  const whereClause =
+    conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+  const direction = order ? SORT_ORDERS[order] : 'DESC';
+  let orderByClause = `ORDER BY id ${direction}`;
+
+  if (sort) {
+    const column = SORT_COLUMNS[sort];
+    const nullsRule = sort === 'rating' ? ' NULLS LAST' : '';
+    orderByClause = `ORDER BY ${column} ${direction}${nullsRule}, id DESC`;
+  }
+
+  const sql = `SELECT * FROM films ${whereClause} ${orderByClause}`;
+  const films = db.prepare(sql).all(...params);
+
   res.json(films);
 });
 
