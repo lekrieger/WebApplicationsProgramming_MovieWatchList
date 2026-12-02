@@ -152,4 +152,17 @@ router.patch('/:id/rating', (req, res) => {
   res.json(updated);
 });
 
+// DELETE /api/films/:id - delete a film by id, or 404 if it does not exist.
+router.delete('/:id', (req, res) => {
+  const result = db
+    .prepare('DELETE FROM films WHERE id = ?')
+    .run(req.params.id);
+
+  if (result.changes === 0) {
+    return res.status(404).json({ error: 'Film not found.' });
+  }
+
+  res.status(204).send();
+});
+
 module.exports = router;
