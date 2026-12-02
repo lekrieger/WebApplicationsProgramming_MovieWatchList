@@ -1,0 +1,124 @@
+/* Movie Watch List – base styles
+   Colors are CSS variables so they can be changed in one place. */
+
+:root {
+  --color-page: #edf0f5;
+  --color-surface: #ffffff;
+  --color-ink: #161c2d;
+  --color-ink-soft: #4a5368;
+  --color-accent: #a8213a;
+  --color-star: #d9a21b;
+  --color-border: #cdd3df;
+
+  --font-heading: Georgia, "Times New Roman", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --space-s: 0.5rem;
+  --space-m: 1rem;
+  --space-l: 2rem;
+
+  --page-width: 60rem;
+}
+
+/* ---------- Reset and typography ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  margin: 0 0 var(--space-m);
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.4rem;
+}
+
+p {
+  margin: 0 0 var(--space-m);
+  max-width: 65ch;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Page layout ---------- */
+
+main {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-l) var(--space-m);
+}
+
+/* ---------- Header and navigation ---------- */
+
+header {
+  background: var(--color-ink);
+  color: #ffffff;
+}
+
+.header-inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 var(--space-m);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-l);
+}
+
+.site-title {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #ffffff;
+  text-decoration: none;
+  padding: var(--space-m) 0;
+}
+
+nav a {
+  display: inline-block;
+  color: #ffffff;
+  text-decoration: none;
+  padding: var(--space-m) var(--space-s);
+  border-bottom: 3px solid transparent;
+}
+
+nav a:hover {
+  border-bottom-color: var(--color-border);
+}
+
+nav a[aria-current="page"] {
+  border-bottom-color: var(--color-accent);
+  font-weight: bold;
+}
+
+header a:focus-visible {
+  outline-color: #ffffff;
+}
