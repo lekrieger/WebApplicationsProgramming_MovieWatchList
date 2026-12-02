@@ -122,3 +122,232 @@ nav a[aria-current="page"] {
 header a:focus-visible {
   outline-color: #ffffff;
 }
+
+/* ---------- Buttons ---------- */
+/* Plain <button> is the primary action. Add a class for other roles.
+   .button also lets a link look like a button. */
+
+button,
+.button {
+  display: inline-block;
+  font: inherit;
+  font-weight: bold;
+  line-height: 1.2;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  padding: 0.6rem 1.1rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+button:hover,
+.button:hover {
+  background: #8a1a2f;
+  border-color: #8a1a2f;
+}
+
+.button-secondary {
+  background: transparent;
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.button-secondary:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #ffffff;
+}
+
+.button-danger {
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.button-danger:hover {
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+/* ---------- Film cards ----------
+   Markup (built by JavaScript later):
+   <article class="film-card">
+     <h2 class="film-card-title"><a href="film.html?id=1">Title</a></h2>
+     <p class="film-card-meta">1999, Science fiction</p>
+     <p class="film-card-rating">stars</p>
+     <div class="film-card-actions">buttons</div>
+   </article> */
+
+.film-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-m);
+}
+
+.film-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left: 6px solid var(--color-ink);
+  border-radius: 6px;
+  padding: var(--space-m);
+}
+
+.film-card-title {
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.film-card-title a {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.film-card-title a:hover {
+  text-decoration: underline;
+}
+
+.film-card-meta {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: 0.9rem;
+}
+
+.film-card-rating {
+  margin: 0;
+  color: var(--color-star);
+  font-size: 1.3rem;
+  letter-spacing: 0.1em;
+}
+
+.film-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  margin-top: auto; /* pushes the buttons to the bottom of the card */
+}
+
+/* ---------- Forms ---------- */
+
+main form {
+  max-width: 40rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: var(--space-l);
+}
+
+main form > div {
+  margin-bottom: var(--space-m);
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.25rem;
+}
+
+input,
+textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: var(--color-ink);
+  background: #ffffff;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--color-ink);
+}
+
+/* JavaScript sets aria-invalid="true" on a field with an error */
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--color-accent);
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.error:empty {
+  display: none;
+}
+
+.form-actions,
+.film-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.film-actions {
+  margin-top: var(--space-l);
+}
+
+/* Long words in titles or reviews must not push the page wider than the screen */
+.film-card,
+main {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Phone widths (up to 640px) ---------- */
+
+@media (max-width: 40rem) {
+  main {
+    padding: var(--space-m) 0.75rem;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  /* Title on its own line, the three links share the next line evenly */
+  .header-inner {
+    padding: 0 0.75rem;
+    gap: 0;
+  }
+
+  .site-title {
+    padding: 0.75rem 0 0.25rem;
+  }
+
+  nav {
+    display: flex;
+    width: 100%;
+  }
+
+  nav a {
+    flex: 1;
+    text-align: center;
+    padding: 0.75rem 0.25rem; /* tall enough to tap comfortably */
+  }
+
+  main form {
+    padding: var(--space-m);
+  }
+
+  /* Full-width buttons are easier to tap */
+  .form-actions button,
+  .form-actions .button,
+  .film-actions button,
+  .film-actions .button {
+    flex: 1 1 100%;
+  }
+}

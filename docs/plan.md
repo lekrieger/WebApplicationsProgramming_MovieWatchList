@@ -6,7 +6,7 @@ Team: Leon and Dennis. Deadline: mid-December 2026. Plan agreed on 2026-11-02.
 ## How we work with this plan
 - One step at a time. Each step is small, leaves the app working, and ends with **one git commit** made by Leon or Dennis. Claude never commits.
 - Claude does only the step it is asked for, then stops, explains what changed and suggests a commit message.
-- The work split is not decided yet. Write the owner in the "Who" column when a step starts. Both of us should have commits in every phase.
+- The work split is decided as we go. Both of us should have commits in every phase.
 - After each phase, both of us go through the new code with `anthropic-skills:learn` or `ecc:code-tour` until we can explain it.
 - Everything is in English: UI, code, comments, commit messages, README.
 
@@ -91,72 +91,72 @@ movie-watchlist/
 Each row is one commit. Suggested skills in brackets.
 
 ### Phase 0 – Setup (week of 2 Nov)
-| # | Step | Who | Skills |
-|---|------|-----|--------|
-| 1 | `git init`, `.gitignore` (node_modules, data/*.db, .env), short README stub | | |
-| 2 | `npm init`, install Express, `server.js` answering "Hello" on `PORT` or 3000, `npm start` | | ecc:backend-patterns |
-| 3 | Serve `public/` as static files with a placeholder `index.html` | | |
+| # | Step | Skills |
+|---|------|--------|
+| 1 | `git init`, `.gitignore` (node_modules, data/*.db, .env), short README stub | |
+| 2 | `npm init`, install Express, `server.js` answering "Hello" on `PORT` or 3000, `npm start` | ecc:backend-patterns |
+| 3 | Serve `public/` as static files with a placeholder `index.html` | |
 
 ### Phase 1 – Database (week of 2 Nov)
-| # | Step | Who | Skills |
-|---|------|-----|--------|
-| 4 | Install the SQLite library, `db.js` creates the `films` table on start | | ecc:backend-patterns |
-| 5 | `seed.js` with 5–6 example films, `npm run seed` | | |
+| # | Step | Skills |
+|---|------|--------|
+| 4 | Install the SQLite library, `db.js` creates the `films` table on start | ecc:backend-patterns |
+| 5 | `seed.js` with 5–6 example films, `npm run seed` | |
 
 ### Phase 2 – API (week of 9 Nov)
-| # | Step | Who | Skills |
-|---|------|-----|--------|
-| 6 | `GET /api/films` returns all films | | ecc:api-design |
-| 7 | `GET /api/films/:id` with 404 | | |
-| 8 | `validation.js`: rules for title, year, genre, notes | | |
-| 9 | `POST /api/films` with validation errors (400) | | |
-| 10 | Duplicate check on POST (409) | | |
-| 11 | `PUT /api/films/:id` reusing validation and duplicate check | | |
-| 12 | `PATCH /api/films/:id/watched` (one-way) | | |
-| 13 | Rating and review rules + `PATCH /api/films/:id/rating` | | |
-| 14 | `DELETE /api/films/:id` | | |
-| 15 | Filter `watched` and sorting `sort`/`order` on the list, only allowed values | | |
-| 16 | Error handler: unknown API routes → 404 JSON, server errors → 500 JSON | | superpowers:systematic-debugging if needed |
+| # | Step | Skills |
+|---|------|--------|
+| 6 | `GET /api/films` returns all films | ecc:api-design |
+| 7 | `GET /api/films/:id` with 404 | |
+| 8 | `validation.js`: rules for title, year, genre, notes | |
+| 9 | `POST /api/films` with validation errors (400) | |
+| 10 | Duplicate check on POST (409) | |
+| 11 | `PUT /api/films/:id` reusing validation and duplicate check | |
+| 12 | `PATCH /api/films/:id/watched` (one-way) | |
+| 13 | Rating and review rules + `PATCH /api/films/:id/rating` | |
+| 14 | `DELETE /api/films/:id` | |
+| 15 | Filter `watched` and sorting `sort`/`order` on the list, only allowed values | |
+| 16 | Error handler: unknown API routes → 404 JSON, server errors → 500 JSON | superpowers:systematic-debugging if needed |
 
 ### Phase 3 – Layout and styling (week of 16 Nov)
-| # | Step | Who | Skills |
-|---|------|-----|--------|
-| 17 | Four HTML pages with shared header and navigation, no data yet | | frontend-design:frontend-design |
-| 18 | Base CSS: colors as variables, typography, page layout, navigation | | frontend-design:frontend-design |
-| 19 | Film card and form styles | | frontend-design:frontend-design |
-| 20 | Responsive CSS for phone widths (navigation, cards, forms) | | frontend-design:frontend-design |
-| 21 | `js/api.js`: one `fetch` helper with error handling | | |
+| # | Step | Skills |
+|---|------|--------|
+| 17 | Four HTML pages with shared header and navigation, no data yet | frontend-design:frontend-design |
+| 18 | Base CSS: colors as variables, typography, page layout, navigation | frontend-design:frontend-design |
+| 19 | Film card and form styles | frontend-design:frontend-design |
+| 20 | Responsive CSS for phone widths (navigation, cards, forms) | frontend-design:frontend-design |
+| 21 | `js/api.js`: one `fetch` helper with error handling | |
 
 ### Phase 4 – Pages with data (weeks of 23 and 30 Nov)
-| # | Step | Who | Skills |
-|---|------|-----|--------|
-| 22 | To-watch page lists unwatched films | | |
-| 23 | "Mark as watched" button on the To-watch page | | |
-| 24 | Watched page lists watched films with stars | | |
-| 25 | Sort controls on the Watched page | | |
-| 26 | Film detail page shows one film, "not found" message for a bad id | | |
-| 27 | `js/stars.js`: clickable 1–5 star rating on the detail page | | |
-| 28 | Review form with character counter (max 300) and validation | | |
-| 29 | Add film form with browser validation (`js/validation.js`) | | |
-| 30 | Show server errors (400, 409) next to the form fields | | |
-| 31 | Edit mode of the form (`?id=`), prefilled | | |
-| 32 | Delete button with confirmation, then back to the list | | |
-| 33 | Empty states, loading and error messages on every page | | |
+| # | Step | Skills |
+|---|------|--------|
+| 22 | To-watch page lists unwatched films | |
+| 23 | "Mark as watched" button on the To-watch page | |
+| 24 | Watched page lists watched films with stars | |
+| 25 | Sort controls on the Watched page | |
+| 26 | Film detail page shows one film, "not found" message for a bad id | |
+| 27 | `js/stars.js`: clickable 1–5 star rating on the detail page | |
+| 28 | Review form with character counter (max 300) and validation | |
+| 29 | Add film form with browser validation (`js/validation.js`) | |
+| 30 | Show server errors (400, 409) next to the form fields | |
+| 31 | Edit mode of the form (`?id=`), prefilled | |
+| 32 | Delete button with confirmation, then back to the list | |
+| 33 | Empty states, loading and error messages on every page | |
 
 ### Phase 5 – Quality and README (week of 7 Dec)
-| # | Step | Who | Skills |
-|---|------|-----|--------|
-| 34 | UI check: responsiveness, form errors, accessibility (labels, focus, error announcements); one commit per fix | | web-design-guidelines |
-| 35 | Run the app and test every page at laptop and phone size | | run, superpowers:verification-before-completion |
-| 36 | Bug review and security review (input validation, SQL injection); one commit per fix | | code-review (report only), security-review |
-| 37 | Full README: what the app does, how to install, seed and run, folder structure, API | | anthropic-skills:humanizer |
+| # | Step | Skills |
+|---|------|--------|
+| 34 | UI check: responsiveness, form errors, accessibility (labels, focus, error announcements); one commit per fix | web-design-guidelines |
+| 35 | Run the app and test every page at laptop and phone size | run, superpowers:verification-before-completion |
+| 36 | Bug review and security review (input validation, SQL injection); one commit per fix | code-review (report only), security-review |
+| 37 | Full README: what the app does, how to install, seed and run, folder structure, API | anthropic-skills:humanizer |
 
 ### Phase 6 – Hosting (by 11 Dec, details later)
-| # | Step | Who | Skills |
-|---|------|-----|--------|
-| 38 | Decide how data persists on Render (see note below) and add a shared git remote | | |
-| 39 | Deploy to Render, check that data survives a restart | | run |
-| 40 | Add the live URL to the README | | |
+| # | Step | Skills |
+|---|------|--------|
+| 38 | Decide how data persists on Render (see note below) and add a shared git remote | |
+| 39 | Deploy to Render, check that data survives a restart | run |
+| 40 | Add the live URL to the README | |
 
 **Note for Phase 6:** as far as I know, Render's free web services have no persistent disk, so a SQLite file is reset on every redeploy or restart. That would break the "data persists after a restart" requirement on the hosted version. Options to check together then: a Render persistent disk (paid), Render's free PostgreSQL (has an expiry limit), or asking the professor how they expect SQLite to persist. Verify Render's current limits before deciding.
 
@@ -171,7 +171,7 @@ Week of 14 Dec: buffer for fixes, final check against the course requirements, s
 | 4+ pages with navigation | Steps 17, 22–33 |
 | Validated forms with clear errors | Steps 8–13, 28–30 |
 | Responsive laptop and phone | Steps 20, 34–35 |
-| Commits from both members | One commit per step, owners in "Who" |
+| Commits from both members | One commit per step, split between both of us |
 | README | Steps 1, 37, 40 |
 | Add films | Steps 9, 29 |
 | Mark as watched | Steps 12, 23 |
