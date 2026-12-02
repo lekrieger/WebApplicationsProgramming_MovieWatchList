@@ -1,11 +1,15 @@
-// Validation rules for film data (title, release year, genre, notes).
-// The routes call validateFilm() and send the errors back to the form.
+// Validation rules for film data (title, release year, genre, notes)
+// and ratings/reviews. The routes call these functions and send errors back.
 
 const TITLE_MAX = 100;
 const GENRE_MAX = 50;
 const NOTES_MAX = 500;
 const MIN_YEAR = 1888; // the first film was made in 1888
 const YEARS_AHEAD = 5; // allow films that are announced but not out yet
+
+const RATING_MIN = 1;
+const RATING_MAX = 5;
+const REVIEW_MAX = 1000;
 
 // Turn a value into trimmed text. Anything that is not a string becomes ''.
 function cleanText(value) {
@@ -65,4 +69,43 @@ function validateFilm(data) {
   };
 }
 
-module.exports = { validateFilm };
+// Check rating and review fields in `data`.
+// Rating must be an integer 1-5 (or null to clear); review is optional up to 1000 chars.
+function validateRating(data) {
+  const input = data || {};
+  const errors = {};
+
+  const review = cleanText(input.review);
+  let rating = null;
+
+  if (input.rating !== null) {
+    const ratingText = String(input.rating ?? '').trim();
+    rating = Number(ratingText);
+
+    if (ratingText === '') {
+      errors.rating = 'Rating is required.';
+    } else if (!Number.isInteger(rating)) {
+      errors.rating = 'Rating must be a whole number.';
+    } else if (rating < RATING_MIN || rating > RATING_MAX) {
+      errors.rating = `Rating must be between ${RATING_MIN} and ${RATING_MAX}.`;
+    }
+  }
+
+  if (review.length > REVIEW_MAX) {
+    errors.review = `Review must be at most ${REVIEW_MAX} characters.`;
+  }
+
+  if (rating === null && review !== '') {
+    errors.rating = 'Rating is required when adding a review.';
+  }
+
+  return {
+    errors,
+    values: {
+      rating: errors.rating ? null : rating,
+      review: review === '' ? null : review,
+    },
+  };
+}
+
+module.exports = { validateFilm, validateRating };

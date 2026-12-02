@@ -1,7 +1,7 @@
 // Routes for /api/films.
 const express = require('express');
 const db = require('../db');
-const { validateFilm } = require('../validation');
+const { validateFilm, validateRating } = require('../validation');
 
 const router = express.Router();
 
@@ -117,6 +117,33 @@ router.patch('/:id/watched', (req, res) => {
   }
 
   db.prepare('UPDATE films SET watched = 1 WHERE id = ?').run(film.id);
+
+  const updated = db
+    .prepare('SELECT * FROM films WHERE id = ?')
+    .get(film.id);
+
+  res.json(updated);
+});
+
+// PATCH /api/films/:id/rating - set or update a film's rating and optional review.
+router.patch('/:id/rating', (req, res) => {
+  const film = db.prepare('SELECT * FROM films WHERE id = ?').get(req.params.id);
+
+  if (!film) {
+    return res.status(404).json({ error: 'Film not found.' });
+  }
+
+  const { errors, values } = validateRating(req.body);
+
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({ errors });
+  }
+
+  db.prepare('UPDATE films SET rating = ?, review = ? WHERE id = ?').run(
+    values.rating,
+    values.review,
+    film.id
+  );
 
   const updated = db
     .prepare('SELECT * FROM films WHERE id = ?')
