@@ -10,6 +10,9 @@ const app = express();
 // Render sets PORT when hosting; locally we fall back to 3000.
 const PORT = process.env.PORT || 3000;
 
+// Parse incoming JSON request bodies for POST/PUT/PATCH endpoints.
+app.use(express.json());
+
 // Serve static HTML, CSS, and JS files from the public folder.
 app.use(express.static(path.join(__dirname, 'public')));
 

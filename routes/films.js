@@ -1,8 +1,26 @@
 // Routes for /api/films.
 const express = require('express');
 const db = require('../db');
+const { validateFilm } = require('../validation');
 
 const router = express.Router();
+
+// Check if another film already has the same title (case-insensitive) and year.
+function findDuplicate(title, releaseYear, excludeId = null) {
+  if (excludeId !== null) {
+    return db
+      .prepare(
+        'SELECT id FROM films WHERE LOWER(title) = LOWER(?) AND release_year = ? AND id != ?'
+      )
+      .get(title, releaseYear, excludeId);
+  }
+
+  return db
+    .prepare(
+      'SELECT id FROM films WHERE LOWER(title) = LOWER(?) AND release_year = ?'
+    )
+    .get(title, releaseYear);
+}
 
 // GET /api/films - return all films, newest first.
 router.get('/', (req, res) => {
@@ -20,6 +38,74 @@ router.get('/:id', (req, res) => {
   }
 
   res.json(film);
+});
+
+// POST /api/films - validate input, reject duplicates, and add a new film.
+router.post('/', (req, res) => {
+  const { errors, values } = validateFilm(req.body);
+
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({ errors });
+  }
+
+  if (findDuplicate(values.title, values.release_year)) {
+    return res
+      .status(409)
+      .json({ error: 'This film is already on your list.' });
+  }
+
+  const result = db
+    .prepare(
+      'INSERT INTO films (title, release_year, genre, notes) VALUES (?, ?, ?, ?)'
+    )
+    .run(values.title, values.release_year, values.genre, values.notes);
+
+  const created = db
+    .prepare('SELECT * FROM films WHERE id = ?')
+    .get(result.lastInsertRowid);
+
+  res.status(201).json(created);
+});
+
+// PUT /api/films/:id - update an existing film's details.
+router.put('/:id', (req, res) => {
+  const existing = db
+    .prepare('SELECT * FROM films WHERE id = ?')
+    .get(req.params.id);
+
+  if (!existing) {
+    return res.status(404).json({ error: 'Film not found.' });
+  }
+
+  const { errors, values } = validateFilm(req.body);
+
+  if (Object.keys(errors).length > 0) {
+    return res.status(400).json({ errors });
+  }
+
+  if (findDuplicate(values.title, values.release_year, existing.id)) {
+    return res
+      .status(409)
+      .json({ error: 'This film is already on your list.' });
+  }
+
+  db.prepare(
+    `UPDATE films
+     SET title = ?, release_year = ?, genre = ?, notes = ?
+     WHERE id = ?`
+  ).run(
+    values.title,
+    values.release_year,
+    values.genre,
+    values.notes,
+    existing.id
+  );
+
+  const updated = db
+    .prepare('SELECT * FROM films WHERE id = ?')
+    .get(existing.id);
+
+  res.json(updated);
 });
 
 module.exports = router;
