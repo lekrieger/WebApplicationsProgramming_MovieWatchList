@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Film – Movie Watch List</title>
+</head>
+<body>
+  <header>
+    <a href="index.html">Movie Watch List</a>
+    <nav aria-label="Main">
+      <a href="index.html">To watch</a>
+      <a href="watched.html">Watched</a>
+      <a href="film-form.html">Add film</a>
+    </nav>
+  </header>
+
+  <main>
+    <article id="film-detail">
+      <h1>Film title</h1>
+
+      <dl>
+        <dt>Release year</dt>
+        <dd id="film-year"></dd>
+        <dt>Genre</dt>
+        <dd id="film-genre"></dd>
+        <dt>Notes</dt>
+        <dd id="film-notes"></dd>
+        <dt>Status</dt>
+        <dd id="film-status"></dd>
+      </dl>
+
+      <section aria-labelledby="rating-heading">
+        <h2 id="rating-heading">Your rating</h2>
+        <div id="stars">
+          <!-- Clickable 1–5 stars (step 27) -->
+        </div>
+
+        <form id="review-form" novalidate>
+          <label for="review">Review (optional, max 300 characters)</label>
+          <textarea id="review" name="review" rows="4"></textarea>
+          <p class="error" id="review-error"></p>
+          <button type="submit">Save review</button>
+        </form>
+      </section>
+
+      <div id="film-actions">
+        <button type="button" id="mark-watched">Mark as watched</button>
+        <a href="film-form.html" id="edit-link">Edit</a>
+        <button type="button" id="delete-film">Delete</button>
+      </div>
+    </article>
+  </main>
+</body>
+</html>

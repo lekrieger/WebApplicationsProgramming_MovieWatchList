@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add film – Movie Watch List</title>
+</head>
+<body>
+  <header>
+    <a href="index.html">Movie Watch List</a>
+    <nav aria-label="Main">
+      <a href="index.html">To watch</a>
+      <a href="watched.html">Watched</a>
+      <a href="film-form.html" aria-current="page">Add film</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Heading changes to "Edit film" in edit mode (step 31) -->
+    <h1>Add film</h1>
+
+    <form id="film-form" novalidate>
+      <div>
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title">
+        <p class="error" id="title-error"></p>
+      </div>
+
+      <div>
+        <label for="release-year">Release year</label>
+        <input type="number" id="release-year" name="release_year">
+        <p class="error" id="release-year-error"></p>
+      </div>
+
+      <div>
+        <label for="genre">Genre (optional)</label>
+        <input type="text" id="genre" name="genre">
+        <p class="error" id="genre-error"></p>
+      </div>
+
+      <div>
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes" name="notes" rows="4"></textarea>
+        <p class="error" id="notes-error"></p>
+      </div>
+
+      <button type="submit">Save film</button>
+      <a href="index.html">Cancel</a>
+    </form>
+  </main>
+</body>
+</html>
