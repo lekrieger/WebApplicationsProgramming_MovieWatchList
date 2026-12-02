@@ -19,6 +19,22 @@ app.use(express.static(path.join(__dirname, 'public')));
 // All film endpoints live under /api/films.
 app.use('/api/films', require('./routes/films'));
 
+// Return JSON 404 for unknown API routes instead of Express's default HTML page.
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
+// Global error handler: log errors and return a JSON response.
+app.use((err, req, res, next) => {
+  console.error(err);
+
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Invalid JSON in request body.' });
+  }
+
+  res.status(500).json({ error: 'Internal server error.' });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
