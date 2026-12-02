@@ -108,4 +108,21 @@ router.put('/:id', (req, res) => {
   res.json(updated);
 });
 
+// PATCH /api/films/:id/watched - mark a film as watched (one-way: 0 -> 1).
+router.patch('/:id/watched', (req, res) => {
+  const film = db.prepare('SELECT * FROM films WHERE id = ?').get(req.params.id);
+
+  if (!film) {
+    return res.status(404).json({ error: 'Film not found.' });
+  }
+
+  db.prepare('UPDATE films SET watched = 1 WHERE id = ?').run(film.id);
+
+  const updated = db
+    .prepare('SELECT * FROM films WHERE id = ?')
+    .get(film.id);
+
+  res.json(updated);
+});
+
 module.exports = router;
