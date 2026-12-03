@@ -2,6 +2,8 @@
 // Needs api.js to be loaded first (it provides apiRequest).
 
 const filmList = document.getElementById('film-list');
+const sortSelect = document.getElementById('sort-by');
+const orderSelect = document.getElementById('sort-order');
 
 const MAX_STARS = 5;
 
@@ -45,8 +47,17 @@ function createFilmCard(film) {
 }
 
 async function loadFilms() {
+  const params = new URLSearchParams({ watched: '1' });
+
+  if (sortSelect.value) {
+    params.set('sort', sortSelect.value);
+  }
+  if (orderSelect.value) {
+    params.set('order', orderSelect.value);
+  }
+
   try {
-    const films = await apiRequest('GET', '/api/films?watched=1');
+    const films = await apiRequest('GET', `/api/films?${params.toString()}`);
     filmList.replaceChildren(...films.map(createFilmCard));
   } catch (err) {
     const message = document.createElement('p');
@@ -55,5 +66,8 @@ async function loadFilms() {
     filmList.replaceChildren(message);
   }
 }
+
+sortSelect.addEventListener('change', loadFilms);
+orderSelect.addEventListener('change', loadFilms);
 
 loadFilms();

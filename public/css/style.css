@@ -252,7 +252,8 @@ label {
 }
 
 input,
-textarea {
+textarea,
+select {
   display: block;
   width: 100%;
   font: inherit;
@@ -268,7 +269,8 @@ textarea {
 }
 
 input:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
   border-color: var(--color-ink);
 }
 
@@ -305,6 +307,19 @@ textarea[aria-invalid="true"] {
 .film-card,
 main {
   overflow-wrap: anywhere;
+}
+
+/* ---------- Sort controls ---------- */
+
+.sort-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+  margin-bottom: var(--space-l);
+}
+
+.sort-control {
+  min-width: 12rem;
 }
 
 /* ---------- Phone widths (up to 640px) ---------- */
@@ -348,6 +363,10 @@ main {
   .form-actions .button,
   .film-actions button,
   .film-actions .button {
+    flex: 1 1 100%;
+  }
+
+  .sort-control {
     flex: 1 1 100%;
   }
 }

@@ -9,20 +9,35 @@
 <body>
   <header>
     <div class="header-inner">
-    <a class="site-title" href="index.html">Movie Watch List</a>
-    <nav aria-label="Main">
-      <a href="index.html">To watch</a>
-      <a href="watched.html" aria-current="page">Watched</a>
-      <a href="film-form.html">Add film</a>
-    </nav>
+      <a class="site-title" href="index.html">Movie Watch List</a>
+      <nav aria-label="Main">
+        <a href="index.html">To watch</a>
+        <a href="watched.html" aria-current="page">Watched</a>
+        <a href="film-form.html">Add film</a>
+      </nav>
     </div>
   </header>
 
   <main>
     <h1>Watched</h1>
 
-    <div id="sort-controls">
-      <!-- Sort by rating / release year, ascending / descending (step 25) -->
+    <div id="sort-controls" class="sort-controls">
+      <div class="sort-control">
+        <label for="sort-by">Sort by</label>
+        <select id="sort-by" name="sort">
+          <option value="">Recently added</option>
+          <option value="rating">Rating</option>
+          <option value="year">Release year</option>
+        </select>
+      </div>
+
+      <div class="sort-control">
+        <label for="sort-order">Order</label>
+        <select id="sort-order" name="order">
+          <option value="desc">Descending</option>
+          <option value="asc">Ascending</option>
+        </select>
+      </div>
     </div>
 
     <section id="film-list" class="film-list" aria-label="Watched films">
