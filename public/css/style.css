@@ -295,6 +295,29 @@ textarea[aria-invalid="true"] {
   display: none;
 }
 
+.char-counter {
+  margin: 0.25rem 0 0;
+  color: var(--color-ink-soft);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.char-counter.is-over-limit {
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
+.status-message {
+  margin: 0 0 var(--space-m);
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.status-message:empty {
+  display: none;
+}
+
 .form-actions,
 .film-actions {
   display: flex;

@@ -1,8 +1,15 @@
 // Film detail page: loads one film by ?id=, shows its details,
-// and lets the user rate it with 1-5 clickable stars.
+// lets the user rate it with 1-5 stars, and saves an optional review (max 300 chars).
 // Needs api.js and stars.js to be loaded first.
 
 const filmDetail = document.getElementById('film-detail');
+const reviewForm = document.getElementById('review-form');
+const reviewInput = document.getElementById('review');
+const reviewCounter = document.getElementById('review-counter');
+const reviewError = document.getElementById('review-error');
+const reviewStatus = document.getElementById('review-status');
+
+const REVIEW_MAX = 300;
 let currentFilm = null;
 
 function showNotFound() {
@@ -32,6 +39,12 @@ function showError(errorMessage) {
   filmDetail.replaceChildren(heading, message);
 }
 
+function updateReviewCounter() {
+  const length = reviewInput.value.trim().length;
+  reviewCounter.textContent = `${length} / ${REVIEW_MAX}`;
+  reviewCounter.classList.toggle('is-over-limit', length > REVIEW_MAX);
+}
+
 async function handleRate(newRating) {
   if (!currentFilm) {
     return;
@@ -56,6 +69,42 @@ async function handleRate(newRating) {
   }
 }
 
+async function handleReviewSubmit(event) {
+  event.preventDefault();
+
+  if (!currentFilm) {
+    return;
+  }
+
+  reviewError.textContent = '';
+  reviewStatus.textContent = '';
+  reviewInput.removeAttribute('aria-invalid');
+
+  const trimmedReview = reviewInput.value.trim();
+
+  if (trimmedReview.length > REVIEW_MAX) {
+    reviewError.textContent = `Review must be at most ${REVIEW_MAX} characters.`;
+    reviewInput.setAttribute('aria-invalid', 'true');
+    reviewInput.focus();
+    return;
+  }
+
+  try {
+    const updated = await apiRequest('PATCH', `/api/films/${currentFilm.id}/rating`, {
+      rating: currentFilm.rating,
+      review: trimmedReview === '' ? null : trimmedReview,
+    });
+    currentFilm = updated;
+    reviewInput.value = currentFilm.review || '';
+    updateReviewCounter();
+    reviewStatus.textContent = 'Review saved.';
+  } catch (err) {
+    reviewError.textContent = err.fieldErrors.review || err.fieldErrors.rating || err.message;
+    reviewInput.setAttribute('aria-invalid', 'true');
+    reviewInput.focus();
+  }
+}
+
 function renderFilm(film) {
   currentFilm = film;
   document.title = `${film.title} – Movie Watch List`;
@@ -68,7 +117,8 @@ function renderFilm(film) {
 
   renderStarRating(document.getElementById('stars'), film.rating, handleRate);
 
-  document.getElementById('review').value = film.review || '';
+  reviewInput.value = film.review || '';
+  updateReviewCounter();
   document.getElementById('edit-link').href = `film-form.html?id=${film.id}`;
 
   // Watched is one-way, so hide the button if the film is already watched.
@@ -96,5 +146,12 @@ async function loadFilm() {
     }
   }
 }
+
+reviewInput.addEventListener('input', () => {
+  reviewStatus.textContent = '';
+  updateReviewCounter();
+});
+
+reviewForm.addEventListener('submit', handleReviewSubmit);
 
 loadFilm();

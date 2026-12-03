@@ -40,9 +40,18 @@
         </div>
 
         <form id="review-form" novalidate>
-          <label for="review">Review (optional, max 300 characters)</label>
-          <textarea id="review" name="review" rows="4"></textarea>
-          <p class="error" id="review-error"></p>
+          <div>
+            <label for="review">Review (optional, max 300 characters)</label>
+            <textarea
+              id="review"
+              name="review"
+              rows="4"
+              aria-describedby="review-counter review-error"
+            ></textarea>
+            <p id="review-counter" class="char-counter">0 / 300</p>
+            <p class="error" id="review-error"></p>
+          </div>
+          <p id="review-status" class="status-message" role="status"></p>
           <button type="submit">Save review</button>
         </form>
       </section>

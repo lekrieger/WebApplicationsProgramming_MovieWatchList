@@ -9,7 +9,7 @@ const YEARS_AHEAD = 5; // allow films that are announced but not out yet
 
 const RATING_MIN = 1;
 const RATING_MAX = 5;
-const REVIEW_MAX = 1000;
+const REVIEW_MAX = 300;
 
 // Turn a value into trimmed text. Anything that is not a string becomes ''.
 function cleanText(value) {
@@ -70,7 +70,7 @@ function validateFilm(data) {
 }
 
 // Check rating and review fields in `data`.
-// Rating must be an integer 1-5 (or null to clear); review is optional up to 1000 chars.
+// Rating must be an integer 1-5 (or null to clear); review is optional up to 300 chars.
 function validateRating(data) {
   const input = data || {};
   const errors = {};
@@ -78,13 +78,15 @@ function validateRating(data) {
   const review = cleanText(input.review);
   let rating = null;
 
-  if (input.rating !== null) {
-    const ratingText = String(input.rating ?? '').trim();
+  if (
+    input.rating !== null &&
+    input.rating !== undefined &&
+    String(input.rating).trim() !== ''
+  ) {
+    const ratingText = String(input.rating).trim();
     rating = Number(ratingText);
 
-    if (ratingText === '') {
-      errors.rating = 'Rating is required.';
-    } else if (!Number.isInteger(rating)) {
+    if (!Number.isInteger(rating)) {
       errors.rating = 'Rating must be a whole number.';
     } else if (rating < RATING_MIN || rating > RATING_MAX) {
       errors.rating = `Rating must be between ${RATING_MIN} and ${RATING_MAX}.`;
@@ -93,10 +95,6 @@ function validateRating(data) {
 
   if (review.length > REVIEW_MAX) {
     errors.review = `Review must be at most ${REVIEW_MAX} characters.`;
-  }
-
-  if (rating === null && review !== '') {
-    errors.rating = 'Rating is required when adding a review.';
   }
 
   return {
