@@ -3,6 +3,7 @@
 // marks it as watched or unwatched, and deletes it after confirmation.
 // Needs api.js and stars.js to be loaded first.
 
+const filmLoading = document.getElementById('film-loading');
 const filmDetail = document.getElementById('film-detail');
 const reviewForm = document.getElementById('review-form');
 const reviewInput = document.getElementById('review');
@@ -18,6 +19,8 @@ const REVIEW_MAX = 300;
 let currentFilm = null;
 
 function showNotFound() {
+  filmLoading.hidden = true;
+  filmDetail.hidden = false;
   document.title = 'Film not found – Movie Watch List';
 
   const heading = document.createElement('h1');
@@ -34,14 +37,22 @@ function showNotFound() {
 }
 
 function showError(errorMessage) {
+  filmLoading.hidden = true;
+  filmDetail.hidden = false;
+
   const heading = document.createElement('h1');
   heading.textContent = 'Could not load film';
 
   const message = document.createElement('p');
   message.className = 'error';
+  message.setAttribute('role', 'alert');
   message.textContent = errorMessage;
 
-  filmDetail.replaceChildren(heading, message);
+  const backLink = document.createElement('a');
+  backLink.href = 'index.html';
+  backLink.textContent = 'Back to To-watch list';
+
+  filmDetail.replaceChildren(heading, message, backLink);
 }
 
 function updateReviewCounter() {
@@ -172,6 +183,8 @@ function renderWatchedStatus(film) {
 
 function renderFilm(film) {
   currentFilm = film;
+  filmLoading.hidden = true;
+  filmDetail.hidden = false;
   document.title = `${film.title} – Movie Watch List`;
 
   filmDetail.querySelector('h1').textContent = film.title;

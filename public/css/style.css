@@ -375,6 +375,35 @@ main {
   color: var(--color-star);
 }
 
+/* ---------- Loading and empty states ---------- */
+
+.info-message {
+  margin: 0;
+  color: var(--color-ink-soft);
+}
+
+.film-list > .info-message,
+.film-list > .error,
+.film-list > .empty-state {
+  grid-column: 1 / -1;
+}
+
+.empty-state {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: var(--space-l);
+}
+
+.empty-state p {
+  margin: 0 0 var(--space-m);
+  color: var(--color-ink-soft);
+}
+
+.empty-state p:last-child {
+  margin-bottom: 0;
+}
+
 /* ---------- Phone widths (up to 640px) ---------- */
 
 @media (max-width: 40rem) {

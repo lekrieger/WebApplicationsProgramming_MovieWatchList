@@ -7,6 +7,38 @@ const orderSelect = document.getElementById('sort-order');
 
 const MAX_STARS = 5;
 
+function showLoading() {
+  const message = document.createElement('p');
+  message.className = 'info-message';
+  message.setAttribute('role', 'status');
+  message.textContent = 'Loading watched films...';
+  filmList.replaceChildren(message);
+}
+
+function showEmptyState() {
+  const box = document.createElement('div');
+  box.className = 'empty-state';
+
+  const text = document.createElement('p');
+  text.textContent = 'You have not watched any films yet.';
+
+  const link = document.createElement('a');
+  link.className = 'button button-secondary';
+  link.href = 'index.html';
+  link.textContent = 'Go to To-watch list';
+
+  box.append(text, link);
+  filmList.replaceChildren(box);
+}
+
+function showError(errorMessage) {
+  const message = document.createElement('p');
+  message.className = 'error';
+  message.setAttribute('role', 'alert');
+  message.textContent = errorMessage;
+  filmList.replaceChildren(message);
+}
+
 // Turns a rating into "★★★★☆". An empty rating (null) gives "☆☆☆☆☆".
 function starsText(rating) {
   const filled = rating || 0;
@@ -47,6 +79,8 @@ function createFilmCard(film) {
 }
 
 async function loadFilms() {
+  showLoading();
+
   const params = new URLSearchParams({ watched: '1' });
 
   if (sortSelect.value) {
@@ -58,12 +92,13 @@ async function loadFilms() {
 
   try {
     const films = await apiRequest('GET', `/api/films?${params.toString()}`);
+    if (films.length === 0) {
+      showEmptyState();
+      return;
+    }
     filmList.replaceChildren(...films.map(createFilmCard));
   } catch (err) {
-    const message = document.createElement('p');
-    message.className = 'error';
-    message.textContent = err.message;
-    filmList.replaceChildren(message);
+    showError(err.message);
   }
 }
 
