@@ -1,9 +1,19 @@
-// Add film page: validates the form in the browser, submits to POST /api/films,
-// and displays server validation (400) or duplicate (409) errors next to fields.
+// Add / Edit film page:
+// - Without ?id=: creates a new film via POST /api/films and redirects to index.html.
+// - With ?id=: loads the film via GET /api/films/:id, prefills the form,
+//   updates it via PUT /api/films/:id, and redirects to film.html?id=.
 // Needs api.js and validation.js to be loaded first.
 
+const mainEl = document.querySelector('main');
+const pageHeading = mainEl.querySelector('h1');
 const filmForm = document.getElementById('film-form');
 const formError = document.getElementById('form-error');
+const submitBtn = filmForm.querySelector('button[type="submit"]');
+const cancelLink = filmForm.querySelector('.form-actions a');
+
+const params = new URLSearchParams(window.location.search);
+const editId = params.get('id');
+const isEditMode = editId !== null;
 
 const fields = {
   title: {
@@ -56,6 +66,67 @@ function showFieldErrors(errors) {
   }
 }
 
+function showNotFound() {
+  document.title = 'Film not found – Movie Watch List';
+
+  const heading = document.createElement('h1');
+  heading.textContent = 'Film not found';
+
+  const message = document.createElement('p');
+  message.textContent = 'The film you want to edit does not exist or may have been deleted.';
+
+  const backLink = document.createElement('a');
+  backLink.href = 'index.html';
+  backLink.textContent = 'Back to To-watch list';
+
+  mainEl.replaceChildren(heading, message, backLink);
+}
+
+function showLoadError(errorMessage) {
+  const heading = document.createElement('h1');
+  heading.textContent = 'Could not load film';
+
+  const message = document.createElement('p');
+  message.className = 'error';
+  message.textContent = errorMessage;
+
+  mainEl.replaceChildren(heading, message);
+}
+
+async function initEditMode() {
+  document.title = 'Edit film – Movie Watch List';
+  pageHeading.textContent = 'Edit film';
+  submitBtn.textContent = 'Save changes';
+
+  const addNavLink = document.querySelector('nav a[aria-current="page"]');
+  if (addNavLink) {
+    addNavLink.removeAttribute('aria-current');
+  }
+
+  if (editId === '') {
+    showNotFound();
+    return;
+  }
+
+  cancelLink.href = `film.html?id=${encodeURIComponent(editId)}`;
+  submitBtn.disabled = true;
+
+  try {
+    const film = await apiRequest('GET', `/api/films/${encodeURIComponent(editId)}`);
+    fields.title.input.value = film.title;
+    fields.release_year.input.value = String(film.release_year);
+    fields.genre.input.value = film.genre || '';
+    fields.notes.input.value = film.notes || '';
+    submitBtn.disabled = false;
+  } catch (err) {
+    if (err.status === 404) {
+      showNotFound();
+    } else {
+      showLoadError(err.message);
+    }
+  }
+}
+
 async function handleSubmit(event) {
   event.preventDefault();
   clearErrors();
@@ -74,10 +145,19 @@ async function handleSubmit(event) {
     return;
   }
 
+  submitBtn.disabled = true;
+
   try {
-    await apiRequest('POST', '/api/films', values);
-    window.location.href = 'index.html';
+    if (isEditMode) {
+      await apiRequest('PUT', `/api/films/${encodeURIComponent(editId)}`, values);
+      window.location.href = `film.html?id=${encodeURIComponent(editId)}`;
+    } else {
+      await apiRequest('POST', '/api/films', values);
+      window.location.href = 'index.html';
+    }
   } catch (err) {
+    submitBtn.disabled = false;
+
     if (err.status === 400 && Object.keys(err.fieldErrors).length > 0) {
       showFieldErrors(err.fieldErrors);
     } else if (err.status === 409) {
@@ -96,3 +176,7 @@ Object.values(fields).forEach((field) => {
 });
 
 filmForm.addEventListener('submit', handleSubmit);
+
+if (isEditMode) {
+  initEditMode();
+}
