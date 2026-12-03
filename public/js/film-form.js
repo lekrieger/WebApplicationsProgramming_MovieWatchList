@@ -1,4 +1,5 @@
-// Add film page: validates the form in the browser and submits to POST /api/films.
+// Add film page: validates the form in the browser, submits to POST /api/films,
+// and displays server validation (400) or duplicate (409) errors next to fields.
 // Needs api.js and validation.js to be loaded first.
 
 const filmForm = document.getElementById('film-form');
@@ -23,13 +24,14 @@ const fields = {
   },
 };
 
+function clearFieldError(field) {
+  field.error.textContent = '';
+  field.input.removeAttribute('aria-invalid');
+}
+
 function clearErrors() {
   formError.textContent = '';
-
-  Object.values(fields).forEach(({ input, error }) => {
-    error.textContent = '';
-    input.removeAttribute('aria-invalid');
-  });
+  Object.values(fields).forEach(clearFieldError);
 }
 
 function showFieldErrors(errors) {
@@ -76,8 +78,21 @@ async function handleSubmit(event) {
     await apiRequest('POST', '/api/films', values);
     window.location.href = 'index.html';
   } catch (err) {
-    formError.textContent = err.message;
+    if (err.status === 400 && Object.keys(err.fieldErrors).length > 0) {
+      showFieldErrors(err.fieldErrors);
+    } else if (err.status === 409) {
+      showFieldErrors({ title: err.message });
+    } else {
+      formError.textContent = err.message;
+    }
   }
 }
+
+Object.values(fields).forEach((field) => {
+  field.input.addEventListener('input', () => {
+    clearFieldError(field);
+    formError.textContent = '';
+  });
+});
 
 filmForm.addEventListener('submit', handleSubmit);
