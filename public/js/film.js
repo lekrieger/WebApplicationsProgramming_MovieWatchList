@@ -1,5 +1,6 @@
 // Film detail page: loads one film by ?id=, shows its details,
-// lets the user rate it with 1-5 stars, and saves an optional review (max 300 chars).
+// lets the user rate it with 1-5 stars, saves an optional review (max 300 chars),
+// and marks it as watched.
 // Needs api.js and stars.js to be loaded first.
 
 const filmDetail = document.getElementById('film-detail');
@@ -8,6 +9,8 @@ const reviewInput = document.getElementById('review');
 const reviewCounter = document.getElementById('review-counter');
 const reviewError = document.getElementById('review-error');
 const reviewStatus = document.getElementById('review-status');
+const markWatchedButton = document.getElementById('mark-watched');
+const watchedError = document.getElementById('watched-error');
 
 const REVIEW_MAX = 300;
 let currentFilm = null;
@@ -105,6 +108,26 @@ async function handleReviewSubmit(event) {
   }
 }
 
+// Marks the film as watched. On success the status changes to "Watched"
+// and the button disappears, because watched is one-way.
+async function handleMarkWatched() {
+  if (!currentFilm) {
+    return;
+  }
+
+  markWatchedButton.disabled = true; // prevents a second click while the request runs
+  watchedError.textContent = '';
+
+  try {
+    const updated = await apiRequest('PATCH', `/api/films/${currentFilm.id}/watched`);
+    renderFilm(updated);
+  } catch (err) {
+    watchedError.textContent = err.message;
+  } finally {
+    markWatchedButton.disabled = false;
+  }
+}
+
 function renderFilm(film) {
   currentFilm = film;
   document.title = `${film.title} – Movie Watch List`;
@@ -122,8 +145,7 @@ function renderFilm(film) {
   document.getElementById('edit-link').href = `film-form.html?id=${film.id}`;
 
   // Watched is one-way, so hide the button if the film is already watched.
-  const markWatchedBtn = document.getElementById('mark-watched');
-  markWatchedBtn.hidden = Boolean(film.watched);
+  markWatchedButton.hidden = Boolean(film.watched);
 }
 
 async function loadFilm() {
@@ -153,5 +175,6 @@ reviewInput.addEventListener('input', () => {
 });
 
 reviewForm.addEventListener('submit', handleReviewSubmit);
+markWatchedButton.addEventListener('click', handleMarkWatched);
 
 loadFilm();
