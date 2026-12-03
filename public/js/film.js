@@ -120,12 +120,22 @@ async function handleMarkWatched() {
 
   try {
     const updated = await apiRequest('PATCH', `/api/films/${currentFilm.id}/watched`);
-    renderFilm(updated);
+    currentFilm = updated;
+    // Only the status changes. Calling renderFilm() here would reset the
+    // review box and lose a review the user typed but has not saved yet.
+    renderWatchedStatus(currentFilm);
   } catch (err) {
     watchedError.textContent = err.message;
   } finally {
     markWatchedButton.disabled = false;
   }
+}
+
+// Shows "Watched" or "To watch". Watched is one-way, so the
+// "Mark as watched" button is hidden once the film is watched.
+function renderWatchedStatus(film) {
+  document.getElementById('film-status').textContent = film.watched ? 'Watched' : 'To watch';
+  markWatchedButton.hidden = Boolean(film.watched);
 }
 
 function renderFilm(film) {
@@ -136,16 +146,13 @@ function renderFilm(film) {
   document.getElementById('film-year').textContent = String(film.release_year);
   document.getElementById('film-genre').textContent = film.genre || 'None';
   document.getElementById('film-notes').textContent = film.notes || 'None';
-  document.getElementById('film-status').textContent = film.watched ? 'Watched' : 'To watch';
+  renderWatchedStatus(film);
 
   renderStarRating(document.getElementById('stars'), film.rating, handleRate);
 
   reviewInput.value = film.review || '';
   updateReviewCounter();
   document.getElementById('edit-link').href = `film-form.html?id=${film.id}`;
-
-  // Watched is one-way, so hide the button if the film is already watched.
-  markWatchedButton.hidden = Boolean(film.watched);
 }
 
 async function loadFilm() {
