@@ -1,6 +1,6 @@
 // Film detail page: loads one film by ?id=, shows its details,
 // lets the user rate it with 1-5 stars, saves an optional review (max 300 chars),
-// and marks it as watched.
+// and marks it as watched or unwatched.
 // Needs api.js and stars.js to be loaded first.
 
 const filmDetail = document.getElementById('film-detail');
@@ -10,6 +10,7 @@ const reviewCounter = document.getElementById('review-counter');
 const reviewError = document.getElementById('review-error');
 const reviewStatus = document.getElementById('review-status');
 const markWatchedButton = document.getElementById('mark-watched');
+const markUnwatchedButton = document.getElementById('mark-unwatched');
 const watchedError = document.getElementById('watched-error');
 
 const REVIEW_MAX = 300;
@@ -108,34 +109,38 @@ async function handleReviewSubmit(event) {
   }
 }
 
-// Marks the film as watched. On success the status changes to "Watched"
-// and the button disappears, because watched is one-way.
-async function handleMarkWatched() {
+// Marks the film as watched (action 'watched') or moves it back to the
+// to-watch list (action 'unwatched'). `button` is the button that was clicked.
+async function changeWatchedStatus(action, button) {
   if (!currentFilm) {
     return;
   }
 
-  markWatchedButton.disabled = true; // prevents a second click while the request runs
+  button.disabled = true; // prevents a second click while the request runs
   watchedError.textContent = '';
 
   try {
-    const updated = await apiRequest('PATCH', `/api/films/${currentFilm.id}/watched`);
+    const updated = await apiRequest('PATCH', `/api/films/${currentFilm.id}/${action}`);
     currentFilm = updated;
     // Only the status changes. Calling renderFilm() here would reset the
     // review box and lose a review the user typed but has not saved yet.
     renderWatchedStatus(currentFilm);
+    // The clicked button is now hidden, so move keyboard focus to the one that replaced it.
+    (currentFilm.watched ? markUnwatchedButton : markWatchedButton).focus();
   } catch (err) {
     watchedError.textContent = err.message;
   } finally {
-    markWatchedButton.disabled = false;
+    button.disabled = false;
   }
 }
 
-// Shows "Watched" or "To watch". Watched is one-way, so the
-// "Mark as watched" button is hidden once the film is watched.
+// Shows "Watched" or "To watch", and only the button that fits:
+// "Mark as watched" for an unwatched film, "Mark as unwatched" for a watched one.
 function renderWatchedStatus(film) {
-  document.getElementById('film-status').textContent = film.watched ? 'Watched' : 'To watch';
-  markWatchedButton.hidden = Boolean(film.watched);
+  const isWatched = Boolean(film.watched);
+  document.getElementById('film-status').textContent = isWatched ? 'Watched' : 'To watch';
+  markWatchedButton.hidden = isWatched;
+  markUnwatchedButton.hidden = !isWatched;
 }
 
 function renderFilm(film) {
@@ -182,6 +187,7 @@ reviewInput.addEventListener('input', () => {
 });
 
 reviewForm.addEventListener('submit', handleReviewSubmit);
-markWatchedButton.addEventListener('click', handleMarkWatched);
+markWatchedButton.addEventListener('click', () => changeWatchedStatus('watched', markWatchedButton));
+markUnwatchedButton.addEventListener('click', () => changeWatchedStatus('unwatched', markUnwatchedButton));
 
 loadFilm();

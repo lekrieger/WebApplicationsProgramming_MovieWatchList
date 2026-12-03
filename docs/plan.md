@@ -19,7 +19,7 @@ Team: Leon and Dennis. Deadline: mid-December 2026. Plan agreed on 2026-11-02.
 | CSS | Plain CSS, no framework |
 | Films | Typed in by hand, no movie API |
 | Fields | Title, release year, genre, notes |
-| Watched | One-way: a film can be marked watched, not set back |
+| Watched | Can be marked watched and set back to unwatched (detail page only) |
 | Rating | 1–5 stars, always possible (watched or not) |
 | Review | Optional short text, max 300 characters, always possible |
 | Sorting | Watched list only: by rating or release year, ascending or descending |
@@ -41,7 +41,7 @@ Table `films`:
 | `release_year` | INTEGER | required, 1888 to current year + 5 |
 | `genre` | TEXT | optional, max 50 characters |
 | `notes` | TEXT | optional, max 500 characters |
-| `watched` | INTEGER (0/1) | default 0, can only change 0 → 1 |
+| `watched` | INTEGER (0/1) | default 0, can change 0 → 1 and 1 → 0 |
 | `rating` | INTEGER | empty or 1–5 |
 | `review` | TEXT | optional, max 300 characters |
 | `created_at` | TEXT | set on insert |
@@ -56,16 +56,17 @@ Unique check: same `LOWER(title)` and `release_year` → error "This film is alr
 | POST | `/api/films` | Add film | 400 validation, 409 duplicate |
 | PUT | `/api/films/:id` | Edit title, year, genre, notes | 400, 404, 409 |
 | PATCH | `/api/films/:id/watched` | Mark as watched | 404 |
+| PATCH | `/api/films/:id/unwatched` | Mark as unwatched (back to the to-watch list) | 404 |
 | PATCH | `/api/films/:id/rating` | Set rating and review | 400, 404 |
 | DELETE | `/api/films/:id` | Delete film | 404 |
 
 Validation errors come back as `{ "errors": { "field": "message" } }` so the form can show each message next to its field. The same rules run in the browser (instant feedback) and on the server (the real protection).
 
 ## Pages
-1. **To-watch** (`index.html`): unwatched films, newest first, "Mark as watched" button, link to detail.
+1. **To-watch** (`index.html`): unwatched films, newest first, link to detail.
 2. **Watched** (`watched.html`): watched films with stars, sort controls (rating / release year, ascending / descending).
 3. **Add / Edit film** (`film-form.html`, `?id=` for edit): form with inline error messages.
-4. **Film detail** (`film.html?id=`): all fields, star rating, review form, Edit, Delete, Mark as watched.
+4. **Film detail** (`film.html?id=`): all fields, star rating, review form, Edit, Delete, Mark as watched / Mark as unwatched.
 
 All pages share one navigation bar and one stylesheet.
 
@@ -131,7 +132,7 @@ Each row is one commit. Suggested skills in brackets.
 | # | Step | Skills |
 |---|------|--------|
 | 22 | To-watch page lists unwatched films | |
-| 23 | "Mark as watched" button on the To-watch page | |
+| 23 | "Mark as watched" button (moved to the detail page; "Mark as unwatched" added later) | |
 | 24 | Watched page lists watched films with stars | |
 | 25 | Sort controls on the Watched page | |
 | 26 | Film detail page shows one film, "not found" message for a bad id | |

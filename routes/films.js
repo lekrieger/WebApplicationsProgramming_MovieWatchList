@@ -161,22 +161,30 @@ router.put('/:id', (req, res) => {
   res.json(updated);
 });
 
-// PATCH /api/films/:id/watched - mark a film as watched (one-way: 0 -> 1).
-router.patch('/:id/watched', (req, res) => {
+// Sets watched to 1 or 0 for the film in the URL and answers with the updated film.
+// Used by the two routes below, which only differ in the value they set.
+function setWatched(req, res, watched) {
   const film = db.prepare('SELECT * FROM films WHERE id = ?').get(req.params.id);
 
   if (!film) {
     return res.status(404).json({ error: 'Film not found.' });
   }
 
-  db.prepare('UPDATE films SET watched = 1 WHERE id = ?').run(film.id);
+  db.prepare('UPDATE films SET watched = ? WHERE id = ?').run(watched, film.id);
 
   const updated = db
     .prepare('SELECT * FROM films WHERE id = ?')
     .get(film.id);
 
   res.json(updated);
-});
+}
+
+// PATCH /api/films/:id/watched - mark a film as watched.
+router.patch('/:id/watched', (req, res) => setWatched(req, res, 1));
+
+// PATCH /api/films/:id/unwatched - move a film back to the to-watch list.
+// Rating and review stay, because they are allowed on unwatched films too.
+router.patch('/:id/unwatched', (req, res) => setWatched(req, res, 0));
 
 // PATCH /api/films/:id/rating - set or update a film's rating and optional review.
 router.patch('/:id/rating', (req, res) => {
