@@ -1,5 +1,4 @@
-// To-watch page: loads the unwatched films and shows one card for each,
-// with a "Mark as watched" button.
+// To-watch page: loads the unwatched films and shows one card for each.
 // Needs api.js to be loaded first (it provides apiRequest).
 
 const filmList = document.getElementById('film-list');
@@ -24,39 +23,8 @@ function createFilmCard(film) {
     ? `${film.release_year}, ${film.genre}`
     : String(film.release_year);
 
-  const actions = document.createElement('div');
-  actions.className = 'film-card-actions';
-  const watchedButton = document.createElement('button');
-  watchedButton.type = 'button';
-  watchedButton.textContent = 'Mark as watched';
-  actions.appendChild(watchedButton);
-
-  // Stays empty (and hidden by CSS) until marking the film fails.
-  const error = document.createElement('p');
-  error.className = 'error';
-  error.setAttribute('role', 'alert');
-
-  watchedButton.addEventListener('click', () => {
-    markAsWatched(film.id, card, watchedButton, error);
-  });
-
-  card.append(title, meta, actions, error);
+  card.append(title, meta);
   return card;
-}
-
-// Marks one film as watched. On success its card leaves the list,
-// because this page only shows films that are not watched yet.
-async function markAsWatched(filmId, card, button, error) {
-  button.disabled = true; // prevents a second click while the request runs
-  error.textContent = '';
-
-  try {
-    await apiRequest('PATCH', `/api/films/${filmId}/watched`);
-    card.remove();
-  } catch (err) {
-    error.textContent = err.message;
-    button.disabled = false;
-  }
 }
 
 async function loadFilms() {
