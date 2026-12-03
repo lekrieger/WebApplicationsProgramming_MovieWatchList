@@ -1,6 +1,6 @@
 // Film detail page: loads one film by ?id=, shows its details,
 // lets the user rate it with 1-5 stars, saves an optional review (max 300 chars),
-// and marks it as watched or unwatched.
+// marks it as watched or unwatched, and deletes it after confirmation.
 // Needs api.js and stars.js to be loaded first.
 
 const filmDetail = document.getElementById('film-detail');
@@ -11,6 +11,7 @@ const reviewError = document.getElementById('review-error');
 const reviewStatus = document.getElementById('review-status');
 const markWatchedButton = document.getElementById('mark-watched');
 const markUnwatchedButton = document.getElementById('mark-unwatched');
+const deleteButton = document.getElementById('delete-film');
 const watchedError = document.getElementById('watched-error');
 
 const REVIEW_MAX = 300;
@@ -134,6 +135,32 @@ async function changeWatchedStatus(action, button) {
   }
 }
 
+// Asks for confirmation, deletes the film via DELETE /api/films/:id,
+// and redirects back to the matching list page.
+async function handleDelete() {
+  if (!currentFilm) {
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `Are you sure you want to delete "${currentFilm.title}"?`
+  );
+  if (!confirmed) {
+    return;
+  }
+
+  deleteButton.disabled = true;
+  watchedError.textContent = '';
+
+  try {
+    await apiRequest('DELETE', `/api/films/${currentFilm.id}`);
+    window.location.href = currentFilm.watched ? 'watched.html' : 'index.html';
+  } catch (err) {
+    watchedError.textContent = err.message;
+    deleteButton.disabled = false;
+  }
+}
+
 // Shows "Watched" or "To watch", and only the button that fits:
 // "Mark as watched" for an unwatched film, "Mark as unwatched" for a watched one.
 function renderWatchedStatus(film) {
@@ -189,5 +216,6 @@ reviewInput.addEventListener('input', () => {
 reviewForm.addEventListener('submit', handleReviewSubmit);
 markWatchedButton.addEventListener('click', () => changeWatchedStatus('watched', markWatchedButton));
 markUnwatchedButton.addEventListener('click', () => changeWatchedStatus('unwatched', markUnwatchedButton));
+deleteButton.addEventListener('click', handleDelete);
 
 loadFilm();
