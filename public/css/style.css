@@ -326,6 +326,32 @@ main {
   min-width: 12rem;
 }
 
+/* ---------- Interactive star rating ---------- */
+
+.star-rating {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-bottom: var(--space-m);
+}
+
+.star-btn {
+  background: transparent;
+  border: none;
+  padding: 0.1rem 0.25rem;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--color-ink-soft);
+}
+
+.star-btn:hover {
+  background: transparent;
+  border: none;
+}
+
+.star-btn.is-filled {
+  color: var(--color-star);
+}
+
 /* ---------- Phone widths (up to 640px) ---------- */
 
 @media (max-width: 40rem) {

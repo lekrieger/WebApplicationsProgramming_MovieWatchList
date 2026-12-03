@@ -1,14 +1,9 @@
-// Film detail page: loads one film by ?id= and shows its details,
-// or displays a "Film not found" message when the id is missing or invalid.
-// Needs api.js to be loaded first (it provides apiRequest).
+// Film detail page: loads one film by ?id=, shows its details,
+// and lets the user rate it with 1-5 clickable stars.
+// Needs api.js and stars.js to be loaded first.
 
 const filmDetail = document.getElementById('film-detail');
-const MAX_STARS = 5;
-
-function starsText(rating) {
-  const filled = rating || 0;
-  return '★'.repeat(filled) + '☆'.repeat(MAX_STARS - filled);
-}
+let currentFilm = null;
 
 function showNotFound() {
   document.title = 'Film not found – Movie Watch List';
@@ -37,7 +32,32 @@ function showError(errorMessage) {
   filmDetail.replaceChildren(heading, message);
 }
 
+async function handleRate(newRating) {
+  if (!currentFilm) {
+    return;
+  }
+
+  const errorEl = document.getElementById('rating-error');
+  if (errorEl) {
+    errorEl.textContent = '';
+  }
+
+  try {
+    const updated = await apiRequest('PATCH', `/api/films/${currentFilm.id}/rating`, {
+      rating: newRating,
+      review: currentFilm.review,
+    });
+    currentFilm = updated;
+    renderStarRating(document.getElementById('stars'), currentFilm.rating, handleRate);
+  } catch (err) {
+    if (errorEl) {
+      errorEl.textContent = err.message;
+    }
+  }
+}
+
 function renderFilm(film) {
+  currentFilm = film;
   document.title = `${film.title} – Movie Watch List`;
 
   filmDetail.querySelector('h1').textContent = film.title;
@@ -46,16 +66,7 @@ function renderFilm(film) {
   document.getElementById('film-notes').textContent = film.notes || 'None';
   document.getElementById('film-status').textContent = film.watched ? 'Watched' : 'To watch';
 
-  // Read-only star display; step 27 replaces #stars with interactive buttons.
-  const starsContainer = document.getElementById('stars');
-  const ratingDisplay = document.createElement('p');
-  ratingDisplay.className = 'film-card-rating';
-  ratingDisplay.textContent = starsText(film.rating);
-  ratingDisplay.setAttribute(
-    'aria-label',
-    film.rating ? `${film.rating} out of ${MAX_STARS} stars` : 'Not rated'
-  );
-  starsContainer.replaceChildren(ratingDisplay);
+  renderStarRating(document.getElementById('stars'), film.rating, handleRate);
 
   document.getElementById('review').value = film.review || '';
   document.getElementById('edit-link').href = `film-form.html?id=${film.id}`;
