@@ -28,8 +28,8 @@ Team: Leon and Dennis. Deadline: mid-December 2026. Plan agreed on 2026-11-02.
 | Edit / delete | Yes |
 | Pages | To-watch list, Watched list, Add/Edit film form, Film detail. No About page |
 | Language | English |
-| Git | Local git, commits by the team. A shared remote is added before hosting and submission |
-| Hosting | Required; Render (free, suggested by the professor). Details decided later, see Phase 6 |
+| Git | Shared GitHub remote (`origin`), commits by both of us |
+| Hosting | Not required: the app runs on localhost. What counts is that data persists (SQLite file in `data/`), see Phase 6 |
 | Not in scope | 19/20 challenge (accounts, roles, private data, uploads) |
 
 ## Data model
@@ -152,14 +152,12 @@ Each row is one commit. Suggested skills in brackets.
 | 36 | Bug review and security review (input validation, SQL injection); one commit per fix | code-review (report only), security-review |
 | 37 | Full README: what the app does, how to install, seed and run, folder structure, API | anthropic-skills:humanizer |
 
-### Phase 6 – Hosting (by 11 Dec, details later)
+### Phase 6 – Data persistence on localhost (by 11 Dec)
+No hosting needed: the app runs on localhost. The goal of this phase is to prove that data persists.
 | # | Step | Skills |
 |---|------|--------|
-| 38 | Decide how data persists on Render (see note below) and add a shared git remote | |
-| 39 | Deploy to Render, check that data survives a restart | run |
-| 40 | Add the live URL to the README | |
-
-**Note for Phase 6:** as far as I know, Render's free web services have no persistent disk, so a SQLite file is reset on every redeploy or restart. That would break the "data persists after a restart" requirement on the hosted version. Options to check together then: a Render persistent disk (paid), Render's free PostgreSQL (has an expiry limit), or asking the professor how they expect SQLite to persist. Verify Render's current limits before deciding.
+| 38 | Persistence check: add, edit, rate, review, mark watched/unwatched and delete films, then refresh the page and restart the server; everything must still be there | run, superpowers:verification-before-completion |
+| 39 | README section on data persistence: where the data lives (`data/films.db`), that it survives a restart, and how to reset it (`npm run seed`) | |
 
 ### Buffer
 Week of 14 Dec: buffer for fixes, final check against the course requirements, submission.
@@ -168,12 +166,12 @@ Week of 14 Dec: buffer for fixes, final check against the course requirements, s
 | Requirement | Covered by |
 |-------------|------------|
 | HTML/CSS/JS + course framework | Express backend, static HTML/CSS/JS frontend |
-| Data persists after refresh and restart | SQLite (steps 4–16), hosting check (step 39) |
+| Data persists after refresh and restart | SQLite (steps 4–16), persistence check on localhost (step 38) |
 | 4+ pages with navigation | Steps 17, 22–33 |
 | Validated forms with clear errors | Steps 8–13, 28–30 |
 | Responsive laptop and phone | Steps 20, 34–35 |
 | Commits from both members | One commit per step, split between both of us |
-| README | Steps 1, 37, 40 |
+| README | Steps 1, 37, 39 |
 | Add films | Steps 9, 29 |
 | Mark as watched | Steps 12, 23 |
 | 1–5 rating and short review | Steps 13, 27–28 |
