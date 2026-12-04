@@ -11,7 +11,7 @@ function showLoading() {
   const message = document.createElement('p');
   message.className = 'info-message';
   message.setAttribute('role', 'status');
-  message.textContent = 'Loading watched films...';
+  message.textContent = 'Loading watched films…';
   filmList.replaceChildren(message);
 }
 

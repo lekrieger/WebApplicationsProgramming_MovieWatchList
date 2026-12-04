@@ -8,6 +8,7 @@ const mainEl = document.querySelector('main');
 const pageHeading = mainEl.querySelector('h1');
 const filmForm = document.getElementById('film-form');
 const formError = document.getElementById('form-error');
+const formLoading = document.getElementById('form-loading');
 const submitBtn = filmForm.querySelector('button[type="submit"]');
 const cancelLink = filmForm.querySelector('.form-actions a');
 
@@ -109,7 +110,9 @@ async function initEditMode() {
   }
 
   cancelLink.href = `film.html?id=${encodeURIComponent(editId)}`;
-  submitBtn.disabled = true;
+  // Hide the empty form until the film's data is filled in.
+  filmForm.hidden = true;
+  formLoading.hidden = false;
 
   try {
     const film = await apiRequest('GET', `/api/films/${encodeURIComponent(editId)}`);
@@ -117,7 +120,8 @@ async function initEditMode() {
     fields.release_year.input.value = String(film.release_year);
     fields.genre.input.value = film.genre || '';
     fields.notes.input.value = film.notes || '';
-    submitBtn.disabled = false;
+    formLoading.hidden = true;
+    filmForm.hidden = false;
   } catch (err) {
     if (err.status === 404) {
       showNotFound();
@@ -145,7 +149,10 @@ async function handleSubmit(event) {
     return;
   }
 
+  // "Save film" or "Save changes", restored if the request fails
+  const submitLabel = submitBtn.textContent;
   submitBtn.disabled = true;
+  submitBtn.textContent = 'Saving…';
 
   try {
     if (isEditMode) {
@@ -157,6 +164,7 @@ async function handleSubmit(event) {
     }
   } catch (err) {
     submitBtn.disabled = false;
+    submitBtn.textContent = submitLabel;
 
     if (err.status === 400 && Object.keys(err.fieldErrors).length > 0) {
       showFieldErrors(err.fieldErrors);
