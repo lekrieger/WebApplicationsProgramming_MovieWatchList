@@ -60,9 +60,32 @@ Stop the server with `Ctrl + C`.
 
 ### Example films
 
-`npm run seed` adds six example films: three on the to-watch list (one of them already rated) and three watched films with ratings and reviews. It only adds example films that are not on the list yet, so running it twice does not create duplicates. It never changes or deletes films you added yourself.
+`npm run seed` adds six example films: three on the to-watch list (one of them already rated) and three watched films with ratings and reviews. It only adds example films that are not on the list yet, so running it twice does not create duplicates. It never changes or deletes films you added yourself. To start over with only the example films, see [Resetting the data](#resetting-the-data).
 
-The database file is created automatically on the first start (or the first seed) in `data/films.db`.
+## Data persistence
+
+All films, ratings and reviews are stored in one SQLite file on the server: `data/films.db`. The browser keeps no copy of its own (no `localStorage`); every page loads the list from the server with `fetch`, and every change is written to the file straight away.
+
+That means your data:
+
+- is still there after a page refresh, after closing the browser, and after stopping and restarting the server (`Ctrl + C`, then `npm start`),
+- is the same in every browser on the computer, because they all talk to the same server,
+- stays on your computer. The `data/` folder is in `.gitignore`, so the database is never committed and everyone who clones the project starts with their own empty list.
+
+The file and the `data/` folder are created automatically the first time the server or the seed script runs.
+
+To keep a backup, stop the server and copy `data/films.db` somewhere else. Copy it back to restore it.
+
+We checked this in the browser: we added, edited, rated, reviewed, marked as watched and unwatched, and deleted films, then refreshed the page and restarted the server. Everything was still there.
+
+### Resetting the data
+
+`npm run seed` alone does not reset anything, because it only adds missing example films. To start over:
+
+1. Stop the server (`Ctrl + C`). On Windows the file cannot be deleted while the server is using it.
+2. Delete the file `data/films.db`.
+3. Optional: run `npm run seed` to add the six example films again.
+4. Start the server with `npm start`. If you skipped step 3, the lists are empty.
 
 ## Pages
 
