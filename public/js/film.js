@@ -10,6 +10,7 @@ const reviewInput = document.getElementById('review');
 const reviewCounter = document.getElementById('review-counter');
 const reviewError = document.getElementById('review-error');
 const reviewStatus = document.getElementById('review-status');
+const ratingStatus = document.getElementById('rating-status');
 const markWatchedButton = document.getElementById('mark-watched');
 const markUnwatchedButton = document.getElementById('mark-unwatched');
 const deleteButton = document.getElementById('delete-film');
@@ -70,6 +71,7 @@ async function handleRate(newRating) {
   if (errorEl) {
     errorEl.textContent = '';
   }
+  ratingStatus.textContent = '';
 
   try {
     const updated = await apiRequest('PATCH', `/api/films/${currentFilm.id}/rating`, {
@@ -77,7 +79,11 @@ async function handleRate(newRating) {
       review: currentFilm.review,
     });
     currentFilm = updated;
-    renderStarRating(document.getElementById('stars'), currentFilm.rating, handleRate);
+    const starsContainer = document.getElementById('stars');
+    renderStarRating(starsContainer, currentFilm.rating, handleRate);
+    // The old star buttons were replaced, so put keyboard focus back on the clicked star.
+    starsContainer.querySelectorAll('.star-btn')[newRating - 1].focus();
+    ratingStatus.textContent = `Rating saved: ${newRating} out of 5 stars.`;
   } catch (err) {
     if (errorEl) {
       errorEl.textContent = err.message;

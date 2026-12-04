@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header>
     <div class="header-inner">
     <a class="site-title" href="index.html">Movie Watch List</a>
@@ -18,32 +19,32 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <!-- Heading changes to "Edit film" in edit mode (step 31) -->
     <h1>Add film</h1>
 
     <form id="film-form" novalidate>
       <div>
         <label for="title">Title</label>
-        <input type="text" id="title" name="title">
+        <input type="text" id="title" name="title" aria-describedby="title-error">
         <p class="error" id="title-error"></p>
       </div>
 
       <div>
         <label for="release-year">Release year</label>
-        <input type="number" id="release-year" name="release_year">
+        <input type="number" id="release-year" name="release_year" aria-describedby="release-year-error">
         <p class="error" id="release-year-error"></p>
       </div>
 
       <div>
         <label for="genre">Genre (optional)</label>
-        <input type="text" id="genre" name="genre">
+        <input type="text" id="genre" name="genre" aria-describedby="genre-error">
         <p class="error" id="genre-error"></p>
       </div>
 
       <div>
         <label for="notes">Notes (optional)</label>
-        <textarea id="notes" name="notes" rows="4"></textarea>
+        <textarea id="notes" name="notes" rows="4" aria-describedby="notes-error"></textarea>
         <p class="error" id="notes-error"></p>
       </div>
 

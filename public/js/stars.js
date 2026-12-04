@@ -45,6 +45,7 @@ function renderStarRating(container, currentRating, onRate) {
   const errorEl = document.createElement('p');
   errorEl.className = 'error';
   errorEl.id = 'rating-error';
+  errorEl.setAttribute('role', 'alert'); // screen readers read the error as soon as it appears
 
   container.replaceChildren(group, errorEl);
 }

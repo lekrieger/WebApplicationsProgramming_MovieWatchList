@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header>
     <div class="header-inner">
     <a class="site-title" href="index.html">Movie Watch List</a>
@@ -18,7 +19,7 @@
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <p id="film-loading" class="info-message" role="status">Loading film...</p>
     
     <article id="film-detail" hidden>
@@ -40,6 +41,8 @@
         <div id="stars">
           <!-- Clickable 1–5 stars (step 27) -->
         </div>
+        <!-- Outside #stars, because stars.js replaces everything inside #stars -->
+        <p id="rating-status" class="status-message" role="status"></p>
 
         <form id="review-form" novalidate>
           <div>

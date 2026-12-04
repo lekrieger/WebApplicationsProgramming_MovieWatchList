@@ -7,7 +7,7 @@
   --color-ink: #161c2d;
   --color-ink-soft: #4a5368;
   --color-accent: #a8213a;
-  --color-star: #d9a21b;
+  --color-star: #a87400; /* dark enough for 3:1 contrast on white */
   --color-border: #cdd3df;
 
   --font-heading: Georgia, "Times New Roman", serif;
@@ -127,6 +127,23 @@ header a:focus-visible {
   outline-color: #ffffff;
 }
 
+/* Skip link: hidden above the page until it gets keyboard focus (first Tab) */
+.skip-link {
+  position: absolute;
+  top: -10rem;
+  left: var(--space-m);
+  z-index: 10;
+  padding: var(--space-s) var(--space-m);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: bold;
+  border-radius: 6px;
+}
+
+.skip-link:focus {
+  top: var(--space-s);
+}
+
 /* ---------- Buttons ---------- */
 /* Plain <button> is the primary action. Add a class for other roles.
    .button also lets a link look like a button. */
@@ -173,6 +190,13 @@ button:hover,
 .button-danger:hover {
   background: var(--color-accent);
   color: #ffffff;
+}
+
+/* JavaScript disables buttons while a request runs. Faded, and
+   pointer-events: none stops the hover styles above from applying. */
+button:disabled {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 /* ---------- Film cards ----------
