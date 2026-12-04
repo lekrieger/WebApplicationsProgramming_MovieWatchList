@@ -74,9 +74,9 @@ async function handleRate(newRating) {
   ratingStatus.textContent = '';
 
   try {
+    // Only the rating is sent, so the server keeps the saved review as it is.
     const updated = await apiRequest('PATCH', `/api/films/${currentFilm.id}/rating`, {
       rating: newRating,
-      review: currentFilm.review,
     });
     currentFilm = updated;
     const starsContainer = document.getElementById('stars');
@@ -112,8 +112,8 @@ async function handleReviewSubmit(event) {
   }
 
   try {
+    // Only the review is sent, so the server keeps the saved rating as it is.
     const updated = await apiRequest('PATCH', `/api/films/${currentFilm.id}/rating`, {
-      rating: currentFilm.rating,
       review: trimmedReview === '' ? null : trimmedReview,
     });
     currentFilm = updated;
@@ -121,7 +121,7 @@ async function handleReviewSubmit(event) {
     updateReviewCounter();
     reviewStatus.textContent = 'Review saved.';
   } catch (err) {
-    reviewError.textContent = err.fieldErrors.review || err.fieldErrors.rating || err.message;
+    reviewError.textContent = err.fieldErrors.review || err.message;
     reviewInput.setAttribute('aria-invalid', 'true');
     reviewInput.focus();
   }

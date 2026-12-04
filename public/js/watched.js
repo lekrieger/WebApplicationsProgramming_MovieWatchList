@@ -78,7 +78,13 @@ function createFilmCard(film) {
   return card;
 }
 
+// Counts the calls to loadFilms(). Only the newest request may update the list,
+// so after quick sort changes a slow, older response cannot replace a newer one.
+let latestRequestId = 0;
+
 async function loadFilms() {
+  latestRequestId += 1;
+  const requestId = latestRequestId;
   showLoading();
 
   const params = new URLSearchParams({ watched: '1' });
@@ -92,13 +98,18 @@ async function loadFilms() {
 
   try {
     const films = await apiRequest('GET', `/api/films?${params.toString()}`);
+    if (requestId !== latestRequestId) {
+      return; // a newer request was started meanwhile; its result will be shown
+    }
     if (films.length === 0) {
       showEmptyState();
       return;
     }
     filmList.replaceChildren(...films.map(createFilmCard));
   } catch (err) {
-    showError(err.message);
+    if (requestId === latestRequestId) {
+      showError(err.message);
+    }
   }
 }
 

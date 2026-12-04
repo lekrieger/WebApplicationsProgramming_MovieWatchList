@@ -315,8 +315,10 @@ textarea[aria-invalid="true"] {
   font-weight: bold;
 }
 
+/* An empty message takes no space but stays in the page. With display: none,
+   screen readers often miss text added to a role="alert"/"status" element. */
 .error:empty {
-  display: none;
+  margin: 0;
 }
 
 .char-counter {
@@ -340,7 +342,7 @@ textarea[aria-invalid="true"] {
 }
 
 .status-message:empty {
-  display: none;
+  margin: 0; /* same reason as .error:empty */
 }
 
 .form-actions,
