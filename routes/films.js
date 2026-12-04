@@ -17,20 +17,18 @@ const SORT_ORDERS = {
 };
 
 // Check if another film already has the same title (case-insensitive) and year.
+// The titles are compared in JavaScript, because SQLite's LOWER() only
+// lowercases A-Z: "AMÉLIE" and "Amélie" would not count as the same title.
+// excludeId skips the film being edited, so it does not count as its own duplicate.
 function findDuplicate(title, releaseYear, excludeId = null) {
-  if (excludeId !== null) {
-    return db
-      .prepare(
-        'SELECT id FROM films WHERE LOWER(title) = LOWER(?) AND release_year = ? AND id != ?'
-      )
-      .get(title, releaseYear, excludeId);
-  }
+  const sameYearFilms = db
+    .prepare('SELECT id, title FROM films WHERE release_year = ?')
+    .all(releaseYear);
+  const wantedTitle = title.toLowerCase();
 
-  return db
-    .prepare(
-      'SELECT id FROM films WHERE LOWER(title) = LOWER(?) AND release_year = ?'
-    )
-    .get(title, releaseYear);
+  return sameYearFilms.find(
+    (film) => film.id !== excludeId && film.title.toLowerCase() === wantedTitle
+  );
 }
 
 // GET /api/films - return films with optional ?watched=0|1 and ?sort=rating|year&order=asc|desc.
@@ -186,7 +184,9 @@ router.patch('/:id/watched', (req, res) => setWatched(req, res, 1));
 // Rating and review stay, because they are allowed on unwatched films too.
 router.patch('/:id/unwatched', (req, res) => setWatched(req, res, 0));
 
-// PATCH /api/films/:id/rating - set or update a film's rating and optional review.
+// PATCH /api/films/:id/rating - set the rating, the review, or both.
+// Only the fields in the body change, so saving a review cannot overwrite
+// the rating (and the other way round). Send null to clear a field.
 router.patch('/:id/rating', (req, res) => {
   const film = db.prepare('SELECT * FROM films WHERE id = ?').get(req.params.id);
 
@@ -194,15 +194,29 @@ router.patch('/:id/rating', (req, res) => {
     return res.status(404).json({ error: 'Film not found.' });
   }
 
-  const { errors, values } = validateRating(req.body);
+  const body = req.body || {};
+  const hasRating = Object.hasOwn(body, 'rating');
+  const hasReview = Object.hasOwn(body, 'review');
+
+  if (!hasRating && !hasReview) {
+    return res
+      .status(400)
+      .json({ error: 'Send a rating, a review, or both.' });
+  }
+
+  const { errors, values } = validateRating(body);
 
   if (Object.keys(errors).length > 0) {
     return res.status(400).json({ errors });
   }
 
+  // A field that was not sent keeps its current value.
+  const newRating = hasRating ? values.rating : film.rating;
+  const newReview = hasReview ? values.review : film.review;
+
   db.prepare('UPDATE films SET rating = ?, review = ? WHERE id = ?').run(
-    values.rating,
-    values.review,
+    newRating,
+    newReview,
     film.id
   );
 
