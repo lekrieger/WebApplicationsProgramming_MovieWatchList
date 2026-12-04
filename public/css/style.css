@@ -324,6 +324,7 @@ textarea[aria-invalid="true"] {
   color: var(--color-ink-soft);
   font-size: 0.85rem;
   text-align: right;
+  max-width: none; /* the 65ch limit on p would stop it short of the box's right edge */
 }
 
 .char-counter.is-over-limit {
@@ -371,6 +372,30 @@ main {
 
 .sort-control {
   min-width: 12rem;
+}
+
+/* ---------- Film detail list ----------
+   Two columns: label (dt) on the left, value (dd) on the right. */
+
+.film-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-s) var(--space-l);
+  max-width: 40rem;
+  margin: 0 0 var(--space-l);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: var(--space-m) var(--space-l);
+}
+
+.film-details dt {
+  font-weight: bold;
+  color: var(--color-ink-soft);
+}
+
+.film-details dd {
+  margin: 0; /* removes the browser's default indent */
 }
 
 /* ---------- Interactive star rating ---------- */
@@ -462,6 +487,11 @@ main {
 
   main form {
     padding: var(--space-m);
+  }
+
+  .film-details {
+    padding: var(--space-m);
+    column-gap: var(--space-m);
   }
 
   /* Full-width buttons are easier to tap */
